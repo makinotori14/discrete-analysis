@@ -1,77 +1,70 @@
+#include <algorithm>
+#include <cstdint>
 #include <iostream>
 #include <vector>
-#include <algorithm>
-#include <stdexcept>
 
-#define int long long
+const std::int64_t MIN_RIGHT_BOUNDARY = -1e18;
 
-struct Segment {
-    int l;
-    int r;
-    int id;
+struct TSegment {
+    std::int64_t Left;
+    std::int64_t Right;
+    int Id;
 
-    bool operator<(const Segment& other) {
-        return l < other.l;
+    bool operator<(const TSegment& other) const {
+        return Left < other.Left;
     }
 };
 
-signed main() {
-    #ifdef LOCAL
-        freopen("../input.txt", "r", stdin);
-    #endif
-
+int main() {
     int n;
     std::cin >> n;
-    int rb = 0;
+    std::int64_t rb = 0;
 
-    std::vector<Segment> a;
+    std::vector<TSegment> a;
 
-    std::vector<Segment> ans_vec;
+    std::vector<TSegment> answerSegments;
 
     for (int i = 0; i < n; ++i) {
-        int l, r;
+        std::int64_t l;
+        std::int64_t r;
         std::cin >> l >> r;
         a.push_back({l, r, i});
     }
 
-    int m;
+    std::int64_t m;
     std::cin >> m;
-
-    if (m == 0) {
-        throw;
-    }
 
     std::sort(a.begin(), a.end());
 
     int i = 0;
     while (rb < m && i < n) {
-        int mx = -1e18;
+        std::int64_t mx = MIN_RIGHT_BOUNDARY;
         int chosen = -1;
-        while (i < n && a[i].l <= rb) {
-            if (a[i].r > mx) {
-                mx = a[i].r;
+        while (i < n && a[i].Left <= rb) {
+            if (a[i].Right > mx) {
+                mx = a[i].Right;
                 chosen = i;
             }
             ++i;
         }
         if (mx <= rb) {
-            std::cout << 0 << '\n';
+            std::cout << 0 << std::endl;
             return 0;
         } else {
-            ans_vec.push_back(a[chosen]);
+            answerSegments.push_back(a[chosen]);
             rb = mx;
         }
     }
     if (rb < m) {
-        std::cout << 0 << '\n';
+        std::cout << 0 << std::endl;
         return 0;
     }
-    std::sort(ans_vec.begin(), ans_vec.end(), [](Segment a, Segment b) {
-        return a.id < b.id;       
+    std::sort(answerSegments.begin(), answerSegments.end(), [](TSegment a, TSegment b) {
+        return a.Id < b.Id;
     });
-    std::cout << ans_vec.size() << '\n';
-    for (auto seg : ans_vec) {
-        std::cout << seg.l << ' ' << seg.r << '\n';
+    std::cout << answerSegments.size() << std::endl;
+    for (auto seg : answerSegments) {
+        std::cout << seg.Left << ' ' << seg.Right << std::endl;
     }
     return 0;
 }

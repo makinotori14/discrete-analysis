@@ -1,54 +1,71 @@
-#include <iostream>
 #include <algorithm>
+#include <iostream>
 #include <vector>
 
-using namespace std;
+const int NO_LEFT_BOUNDARY = -1;
 
-signed main() {
-    #ifdef LOCAL
-        freopen("../input.txt", "r", stdin);
-    #endif
-    int n, m;
-    cin >> n >> m;
+int main() {
+    int n;
+    int m;
+    std::cin >> n >> m;
 
-    vector<vector<int>> a(n, vector<int>(m));
-    vector<vector<int>> dp(n, vector<int>(m));
+    std::vector<std::vector<int>> matrix(n, std::vector<int>(m));
+    std::vector<std::vector<int>> dp(n, std::vector<int>(m));
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < m; ++j) {
-            char c;
-            cin >> c;
-            a[i][j] = c - '0';
+            char digit;
+            std::cin >> digit;
+            matrix[i][j] = digit - '0';
         }
     }
 
-    // dp[i][j] это типа наибольший столбец из нулей вверх
-    // dp[i][j] это типа dp[i - 1][j] + (a[i][j] == 0)
-
     for (int j = 0; j < m; ++j) {
-        dp[0][j] = (a[0][j] == 0);
+        dp[0][j] = (matrix[0][j] == 0);
     }
 
     for (int i = 1; i < n; ++i) {
         for (int j = 0; j < m; ++j) {
-            if (a[i][j] == 0) {
+            if (matrix[i][j] == 0) {
                 dp[i][j] = dp[i - 1][j] + 1;
             } else {
                 dp[i][j] = 0;
             }
         }
     }
-    
-    int ans = 0;
+
+    int maxArea = 0;
 
     for (int i = 0; i < n; ++i) {
+        std::vector<int> leftBoundary(m);
+        std::vector<int> rightBoundary(m);
+        std::vector<int> stack;
         for (int j = 0; j < m; ++j) {
-            int h = dp[i][j];
-            for (int k = j; k >= 0; --k) {
-                h = min(h, dp[i][k]);
-                ans = max(ans, h * (j - k + 1));
+            while (!stack.empty() && dp[i][stack.back()] >= dp[i][j]) {
+                stack.pop_back();
             }
+            if (stack.empty()) {
+                leftBoundary[j] = NO_LEFT_BOUNDARY;
+            } else {
+                leftBoundary[j] = stack.back();
+            }
+            stack.push_back(j);
+        }
+        stack.clear();
+        for (int j = m - 1; j >= 0; --j) {
+            while (!stack.empty() && dp[i][stack.back()] >= dp[i][j]) {
+                stack.pop_back();
+            }
+            if (stack.empty()) {
+                rightBoundary[j] = m;
+            } else {
+                rightBoundary[j] = stack.back();
+            }
+            stack.push_back(j);
+        }
+        for (int j = 0; j < m; ++j) {
+            maxArea = std::max(maxArea, dp[i][j] * (rightBoundary[j] - leftBoundary[j] - 1));
         }
     }
 
-    std::cout << ans << '\n';
+    std::cout << maxArea << std::endl;
 }
