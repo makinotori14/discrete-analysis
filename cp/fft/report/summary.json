@@ -1,0 +1,10 @@
+{
+  "samples": 281856,
+  "sample_rate": 44100,
+  "windows": 272,
+  "first": 3921999.0661759395,
+  "analytic_tests_passed": true,
+  "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "flags": "-std=c++20 -O2",
+  "time_growth_last_doubling": 2.007464521457347
+}
